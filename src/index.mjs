@@ -242,7 +242,7 @@ export function pureModifyTable(rows, assetFiles = [], opts = {}) {
     const regMatch = KNOWN_REGIONS.find(r => new RegExp(`\\b${r}\\b`, "i").test(campaignName) || campaignName.includes(`-${r}-`) || campaignName.includes(`_${r}_`) || campaignName.includes(` ${r} `));
     if (regMatch) autoRegion = regMatch.toUpperCase();
     const dtMatch = campaignName.match(/202\d{5}/);
-    if (dtMatch && !autoDate) autoDate = dtMatch[0];
+    if (dtMatch) autoDate = dtMatch[0];
   }
 
   const applyRenames = (rowObj) => {
