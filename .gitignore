@@ -1,0 +1,11 @@
+node_modules/
+*.log
+.DS_Store
+ready_to_import.xlsx
+append_ready.xlsx
+output/*.csv
+output/*.xlsx
+video_exports/*.csv
+video_exports/*.tsv
+video_exports/*.xls
+video_exports/*.xlsx

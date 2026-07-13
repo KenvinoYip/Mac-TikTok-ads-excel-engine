@@ -1,0 +1,28 @@
+{
+  "name": "meta-ads-excel-engine",
+  "version": "1.0.0",
+  "description": "Meta 广告后台批量导入/导出（Excel/CSV/TSV）数据流自动化构件引擎。支持去 ID 洗白、自动改名、内存级绝对均分算法与素材自动绑定。",
+  "main": "src/index.mjs",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node cli.mjs",
+    "ids": "node cli.mjs --ids"
+  },
+  "keywords": [
+    "meta",
+    "facebook",
+    "ads",
+    "excel",
+    "csv",
+    "bulk-import",
+    "automation"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "csv-parse": "^5.5.6",
+    "csv-stringify": "^6.5.1",
+    "xlsx": "^0.18.5"
+  }
+}
