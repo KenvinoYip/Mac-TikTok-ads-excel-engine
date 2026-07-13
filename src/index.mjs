@@ -18,8 +18,8 @@ const FIELD_ALIASES = {
   stopTime: ["Ad Set Time Stop", "广告组结束时间", "End Time"]
 };
 
-const VIDEO_EXPORT_NAME_FIELDS = ["Video", "Video Name", "视频名称", "Name", "File Name", "File name", "Asset Name"];
-const VIDEO_EXPORT_ID_FIELDS = ["Video ID", "视频 ID", "ID", "Asset ID"];
+const VIDEO_EXPORT_NAME_FIELDS = ["Video", "Video Name", "Creative Name", "视频名称", "Name", "File Name", "File name", "Asset Name"];
+const VIDEO_EXPORT_ID_FIELDS = ["Video ID", "Video Material ID", "视频 ID", "ID", "Asset ID"];
 
 function getFirstValue(row, fields) {
   for (const field of fields) {
