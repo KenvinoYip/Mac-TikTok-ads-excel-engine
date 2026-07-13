@@ -15,7 +15,8 @@ const FIELD_ALIASES = {
   imageFileName: ["Image File Name", "图片文件名", "Image name", "Auto Ad - Image Name"],
   previewLink: ["Preview Link", "预览链接", "Instagram Preview Link", "Permalink"],
   startTime: ["Ad Set Time Start", "广告组开始时间", "Start Time"],
-  stopTime: ["Ad Set Time Stop", "广告组结束时间", "End Time"]
+  stopTime: ["Ad Set Time Stop", "广告组结束时间", "End Time"],
+  creativeAutomaticEnhancements: ["Creative automatic enhancements"]
 };
 
 const VIDEO_EXPORT_NAME_FIELDS = ["Video", "Video Name", "Creative Name", "视频名称", "Name", "File Name", "File name", "Asset Name"];
@@ -92,6 +93,32 @@ function isSameCreative(assetFile, exportedVideoName) {
 function findVideoLibraryEntry(assetFile, videoLibrary = []) {
   if (!Array.isArray(videoLibrary) || videoLibrary.length === 0) return null;
   return videoLibrary.find(entry => isSameCreative(assetFile, entry.videoName));
+}
+
+function formatTikTokDateTime(date) {
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return `${year}/${month}/${day} ${hours}:${minutes}`;
+}
+
+function getSafeStartTime(dateToken) {
+  const now = new Date();
+  const minimumStart = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+  let desiredStart = minimumStart;
+  if (/^202\d{5}$/.test(String(dateToken || ""))) {
+    desiredStart = new Date(
+      Number(dateToken.slice(0, 4)),
+      Number(dateToken.slice(4, 6)) - 1,
+      Number(dateToken.slice(6, 8)),
+      0,
+      0,
+      0
+    );
+  }
+  return formatTikTokDateTime(desiredStart > minimumStart ? desiredStart : minimumStart);
 }
 
 /**
@@ -300,6 +327,8 @@ export function pureModifyTable(rows, assetFiles = [], opts = {}) {
       applyReplace(FIELD_ALIASES.adGroupName);
       applyReplace(FIELD_ALIASES.adName);
     }
+    setExisting(rowObj, FIELD_ALIASES.startTime, getSafeStartTime(autoDate));
+    clearExisting(rowObj, FIELD_ALIASES.creativeAutomaticEnhancements);
   };
 
   // 提取所有不同的广告组母行（保持原本的 Campaign ID 和 Ad Group ID 与全部定向属性）
@@ -459,21 +488,12 @@ export function cleanAndRename(rows, opts = {}) {
       
       const now = new Date();
       const futureTime = new Date(now.getTime() + 2 * 60 * 60 * 1000);
-      const mm = String(futureTime.getMonth() + 1).padStart(2, "0");
-      const dd = String(futureTime.getDate()).padStart(2, "0");
-      const yyyy = futureTime.getFullYear();
-      let hours = futureTime.getHours();
-      const ampm = hours >= 12 ? "pm" : "am";
-      hours = hours % 12 || 12;
-      const mins = String(futureTime.getMinutes()).padStart(2, "0");
-      const secs = String(futureTime.getSeconds()).padStart(2, "0");
-      const formattedStart = `${mm}/${dd}/${yyyy} ${hours}:${mins}:${secs} ${ampm}`;
-
-      setExisting(newRow, FIELD_ALIASES.startTime, formattedStart);
+      setExisting(newRow, FIELD_ALIASES.startTime, formatTikTokDateTime(futureTime));
       clearExisting(newRow, FIELD_ALIASES.stopTime);
     }
     clearExisting(newRow, FIELD_ALIASES.adGroupId);
     clearExisting(newRow, FIELD_ALIASES.adId);
+    clearExisting(newRow, FIELD_ALIASES.creativeAutomaticEnhancements);
 
     // 2. 统一重命名系列名称 (Campaign Name，置于日期和地区替换前，以便其内的旧日期/地区也能自动升级)
     if (campaignName) {
