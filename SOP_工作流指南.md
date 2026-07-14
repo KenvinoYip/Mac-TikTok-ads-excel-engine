@@ -20,7 +20,11 @@ node cli.mjs --pure --campaign-name "IDOL IOS - KR - CPP - 20260713 - 1"
 - `assets/` 中的本地素材。
 - `video_exports/` 中最新的 TikTok 视频库导出表。
 
-最终文件会生成到 `output/`，文件名会自动带上地区和日期。
+最终 CSV 会生成到 `output/`，文件名会自动带上地区和日期，例如：
+
+```text
+output/new_campaign_ready_TW_20260716.csv
+```
 
 ## 和 AI 配合时怎么说
 
@@ -53,9 +57,11 @@ IdolEmpire_junxiang_134tTW1_NSFW_charactershowcase_Melody_Marica_1080x1920.mp4
 放 TikTok 素材库 Videos 页面导出的表格。表里应包含类似这些列：
 
 ```text
-Video
-Video ID
+Creative Name
+Video Material ID
 ```
+
+有些页面可能会显示为 `Video` / `Video ID`，程序也兼容。
 
 `templates/`：
 
@@ -69,12 +75,19 @@ Video ID
 
 1. 打开 TikTok Ads Manager。
 2. 进入批量导入/批量编辑入口。
-3. 上传 `output/` 中生成的 Excel。
+3. 上传 `output/` 中生成的 CSV。
 4. 检查 Campaign、Ad Group、Ad 和 Video Name 是否正确。
 5. 确认无误后发布。
+
+## 程序会自动修正的字段
+
+- `Start Time`：按 `Campaign Name` 里的日期写入，例如 `20260716` 会写成 `2026/7/16 00:00`；如果日期已经早于当前时间，则自动改成当前时间后 2 小时。
+- `Creative automatic enhancements`：自动清空，避免 TikTok 导入时报 invalid creative automation enhancement。
+- `Campaign ID` / `Ad Group ID` / `Ad ID`：自动清空，确保导入时创建新的系列、广告组和广告。
 
 ## 注意
 
 - TikTok 后台的视频库已经明文展示并支持导出 `Video ID`，所以本项目不需要再用页面 Console 抓隐藏 ID。
 - `--pure` 是推荐模式，会尽量保留母表原有列和配置，只替换系列名、广告组名、广告名、视频名等必要字段。
 - 如果 `video_exports/` 中有多份表，程序默认选择最新修改的一份。
+- `assets/` 中的视频素材和 `output/` 里的结果文件都是本地批次文件，不提交到 GitHub。
