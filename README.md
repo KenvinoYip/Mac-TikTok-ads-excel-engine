@@ -9,10 +9,12 @@
 - 保留 TikTok 导出母表的完整列结构和投放参数。
 - 自动清空 `Campaign ID`、`Ad Group ID`、`Ad ID`，用于创建新系列/广告组/广告。
 - 自动按 `assets/` 中的素材均分到母表里的 `Ad Group Name`。
-- 自动读取 `video_exports/` 中最新的视频库导出表。
+- 自动读取 `video_exports/` 中最新的视频库导出表，兼容 `Creative Name` / `Video Material ID` 等 TikTok 导出列名。
 - 用本地素材名匹配 TikTok 后台完整 `Video` 名称，并写入最终表的 `Video Name`，格式为 `[xxx.mp4]`。
 - 支持通过 `--campaign-name` 统一修改 `Campaign Name`，并级联同步广告组中的地区和日期。
-- 自动按地区和日期生成输出文件名，例如 `output/new_campaign_ready_KR_20260713.xlsx`。
+- 自动修正 `Start Time`，避免导入时报开始时间早于当前时间。
+- 自动清空 `Creative automatic enhancements`，避免 TikTok 导入器提示无效增强项。
+- 自动按地区和日期生成输出文件名，例如 `output/new_campaign_ready_TW_20260716.csv`。
 
 ## 目录说明
 
@@ -33,7 +35,7 @@ npm install
 
 1. 把本批次视频素材放进 `assets/`。
 2. 在 TikTok Ads 后台上传这些素材。
-3. 到 TikTok 素材库的 Videos 页面导出表格，表里应包含 `Video` 和 `Video ID`。
+3. 到 TikTok 素材库的 Videos 页面导出表格，表里通常包含 `Creative Name` 和 `Video Material ID`，有些页面也会显示为 `Video` 和 `Video ID`。
 4. 把导出的表格放进 `video_exports/`。
 5. 运行生成命令：
 
@@ -48,7 +50,7 @@ node cli.mjs --pure --campaign-name "IDOL IOS - KR - CPP - 20260713 - 1"
 - 读取 `video_exports/` 里最新的视频库导出表。
 - 清空 ID。
 - 生成新的广告行。
-- 输出最终 Excel 到 `output/`。
+- 输出最终 CSV 到 `output/`。
 
 ## 常用命令
 
@@ -76,6 +78,20 @@ node cli.mjs \
 ```bash
 node cli.mjs --help
 ```
+
+生成后的文件通常类似：
+
+```text
+output/new_campaign_ready_TW_20260716.csv
+```
+
+## 自动修正字段
+
+程序会在生成表时自动处理几个 TikTok 导入常见报错：
+
+- `Start Time`：优先使用 `Campaign Name` 里的日期，例如 `20260716` 会写成 `2026/7/16 00:00`；如果日期已经早于当前时间，则改成当前时间后 2 小时。
+- `Creative automatic enhancements`：自动清空，避免导入器提示 invalid creative automation enhancement。
+- `Campaign ID` / `Ad Group ID` / `Ad ID`：自动清空，用于创建新的系列、广告组和广告。
 
 ## 关于视频匹配
 
